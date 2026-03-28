@@ -19,7 +19,7 @@ from app.infrastructure.storage.api import router as storage_router
 from app.plugins.smart_slice.api import router as smart_slice_router
 
 # 保留健康检查路由（无前缀）
-from app.api.v1.system import health_router
+from app.api.v1.system import health_router, operation_log_router
 
 # 导入 v1 业务路由（masterpiece 等）
 from app.api.v1.business import masterpiece_router
@@ -128,6 +128,9 @@ app.include_router(smart_slice_router)  # /api/plugins/smart_slice/* (router 自
 
 # V1 业务路由（/api/core/masterpiece/*）
 app.include_router(masterpiece_router, prefix="/api/core")
+
+# 系统路由
+app.include_router(operation_log_router, prefix="/api/core")  # /api/core/system/operation-logs/*
 
 
 @app.get("/")
