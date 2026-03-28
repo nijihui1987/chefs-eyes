@@ -119,7 +119,8 @@ import { ElMessage } from 'element-plus'
 import { ArrowLeft, Check } from '@element-plus/icons-vue'
 import {
   type SmartSliceTask,
-  type SmartSliceTaskStatus
+  type SmartSliceTaskStatus,
+  getTasks
 } from '@/api/business/masterpiece'
 
 const router = useRouter()
@@ -153,8 +154,10 @@ onUnmounted(() => {
 
 async function fetchTasks() {
   try {
-    // TODO: 后端实现后替换为真实 API
-    // tasks.value = await getSmartSliceTasks()
+    // 获取所有任务，后端会根据状态过滤
+    const response = await getTasks()
+    // 后端返回格式：{ tasks: [...] } 或直接返回数组
+    tasks.value = response.tasks || response || []
   } catch (error) {
     console.error('获取任务列表失败', error)
   }
