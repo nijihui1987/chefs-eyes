@@ -40,6 +40,9 @@ from app.schemas.masterpiece import (
     BackgroundImageItem,
     ConfirmStepRequest,
     ConfirmStepResponse,
+    AuditTaskRequest,
+    AuditTaskResponse,
+    PendingAuditTaskResponse,
 )
 from app.services.masterpiece_service import MasterpieceService
 from app.services.rate_limiter_service import rate_limiter
@@ -778,4 +781,85 @@ async def consume_task(
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="消费确认失败，请稍后重试",
+        )
+
+
+# ============== 任务审核 ==============
+
+@router.get(
+    "/tasks/pending-audit",
+    response_model=PendingAuditTaskResponse,
+    summary="获取待审核任务列表",
+    description="获取所有待审核的任务列表（Admin）",
+)
+async def get_pending_audit_tasks(
+    page: int = Query(1, ge=1, description="页码"),
+    page_size: int = Query(20, ge=1, le=100, description="每页数量"),
+    user: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    """
+    获取待审核任务列表（Admin）
+
+    - **page**: 页码
+    - **page_size**: 每页数量
+    """
+    try:
+        service = MasterpieceService(db)
+        tasks, total = await service.get_pending_audit_tasks(page=page, page_size=page_size)
+        return PendingAuditTaskResponse(
+            tasks=[task_to_response(t) for t in tasks],
+            total=total,
+            page=page,
+            page_size=page_size,
+        )
+    except Exception as e:
+        logger.error(f"获取待审核任务列表失败: {e}", exc_info=True)
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="获取待审核任务列表失败，请稍后重试",
+        )
+
+
+@router.post(
+    "/tasks/{task_id}/audit",
+    response_model=AuditTaskResponse,
+    summary="审核任务",
+    description="审核任务（通过/拒绝）（Admin）",
+)
+async def audit_task(
+    task_id: str,
+    request: AuditTaskRequest,
+    user: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    """
+    审核任务（Admin）
+
+    - **task_id**: 任务 ID
+    - **action**: 审核动作 (approve=通过, reject=拒绝)
+    - **reason**: 拒绝原因（拒绝时必填）
+    """
+    try:
+        service = MasterpieceService(db)
+        await service.audit_task(task_id=task_id, action=request.action, reason=request.reason)
+        return AuditTaskResponse(
+            success=True,
+            message="审核完成",
+        )
+    except NotFoundError as e:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=str(e),
+        )
+    except ValidationError as e:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=str(e),
+        )
+    except Exception as e:
+        logger.error(f"审核任务失败: {e}", exc_info=True)
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="审核任务失败，请稍后重试",
         )

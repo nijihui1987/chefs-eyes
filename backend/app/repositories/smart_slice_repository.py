@@ -5,7 +5,7 @@ from typing import Optional
 from sqlalchemy import select, func
 from sqlalchemy.orm import Session
 
-from app.core.exceptions import NotFoundError
+from app.core.exceptions import NotFoundError, ValidationError
 from app.models.smart_slice import SmartSliceTask
 
 
@@ -197,3 +197,49 @@ class SmartSliceRepository:
             ).limit(limit)
         )
         return list(result.scalars().all())
+
+    def get_pending_audit_tasks(
+        self,
+        page: int = 1,
+        page_size: int = 20,
+    ) -> tuple[list[SmartSliceTask], int]:
+        """获取待审核任务列表（Admin）"""
+        query = select(SmartSliceTask).where(
+            SmartSliceTask.status == SmartSliceTaskStatus.PENDING_AUDIT.value,
+            SmartSliceTask.deleted == False
+        )
+
+        # 获取总数
+        count_query = select(func.count()).select_from(query.subquery())
+        total = self.db.execute(count_query).scalar() or 0
+
+        # 分页查询
+        skip = (page - 1) * page_size
+        query = query.order_by(SmartSliceTask.created_at.desc()).offset(skip).limit(page_size)
+        result = self.db.execute(query)
+        tasks = list(result.scalars().all())
+
+        return tasks, total
+
+    def approve_task(self, task_id: str) -> SmartSliceTask:
+        """通过任务审核"""
+        task = self.get_by_id(task_id)
+        if task.status != SmartSliceTaskStatus.PENDING_AUDIT.value:
+            raise ValidationError(f"任务状态不是待审核，当前状态: {task.status}")
+        task.status = SmartSliceTaskStatus.DONE.value
+        from datetime import datetime, timezone
+        task.completed_at = datetime.now(timezone.utc)
+        self.db.flush()
+        self.db.refresh(task)
+        return task
+
+    def reject_task(self, task_id: str, reason: str) -> SmartSliceTask:
+        """拒绝任务审核"""
+        task = self.get_by_id(task_id)
+        if task.status != SmartSliceTaskStatus.PENDING_AUDIT.value:
+            raise ValidationError(f"任务状态不是待审核，当前状态: {task.status}")
+        task.status = SmartSliceTaskStatus.FAILED.value
+        task.error_message = reason
+        self.db.flush()
+        self.db.refresh(task)
+        return task

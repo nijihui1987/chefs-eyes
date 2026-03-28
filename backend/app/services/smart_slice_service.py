@@ -7,6 +7,7 @@ from typing import Optional
 
 from sqlalchemy.orm import Session
 
+from app.models.smart_slice import SmartSliceTask
 from app.schemas.smart_slice import (
     SmartSliceTaskCreate,
     SmartSliceTaskUpdate,
@@ -19,6 +20,9 @@ from app.schemas.smart_slice import (
     SmartSliceConsumeRequest,
     SmartSliceConsumeResponse,
     ConfirmStepRequest,
+    AuditTaskRequest,
+    AuditTaskResponse,
+    PendingAuditTaskResponse,
 )
 
 
@@ -153,3 +157,24 @@ class SmartSliceService:
         from app.services.smart_slice.consumption_service import ConsumptionService
         consumption_service = ConsumptionService(self.db)
         return await consumption_service.consume_task(task_id, user_id, request)
+
+    async def get_pending_audit_tasks(
+        self,
+        page: int = 1,
+        page_size: int = 20,
+    ) -> tuple:
+        """获取待审核任务列表（Admin）"""
+        from app.services.smart_slice.workflow_service import SmartSliceWorkflowService
+        workflow_service = SmartSliceWorkflowService(self.db)
+        return await workflow_service.get_pending_audit_tasks(page=page, page_size=page_size)
+
+    async def audit_task(
+        self,
+        task_id: str,
+        action: str,
+        reason: str | None = None,
+    ) -> SmartSliceTask:
+        """审核任务（Admin）"""
+        from app.services.smart_slice.workflow_service import SmartSliceWorkflowService
+        workflow_service = SmartSliceWorkflowService(self.db)
+        return await workflow_service.audit_task(task_id=task_id, action=action, reason=reason)

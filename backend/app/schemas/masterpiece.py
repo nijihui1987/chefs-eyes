@@ -33,6 +33,10 @@ from app.schemas.smart_slice import (
     # 步骤确认
     ConfirmStepRequest,
     ConfirmStepResponse,
+    # 审核相关
+    AuditTaskRequest,
+    AuditTaskResponse,
+    PendingAuditTaskResponse,
 )
 
 # 任务相关类型别名

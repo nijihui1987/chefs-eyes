@@ -298,3 +298,28 @@ class TaskGenerateResponse(BaseModel):
     status: str
     message: str = Field(default="", description="状态消息")
     total_images: int = Field(default=0, description="本次生成图片总数")
+
+
+# ============== 任务审核 ==============
+
+class AuditTaskRequest(BaseModel):
+    """审核任务请求"""
+
+    action: str = Field(..., description="审核动作: approve(通过) / reject(拒绝)")
+    reason: Optional[str] = Field(None, description="拒绝原因（拒绝时必填）")
+
+
+class AuditTaskResponse(BaseModel):
+    """审核任务响应"""
+
+    success: bool
+    message: str
+
+
+class PendingAuditTaskResponse(BaseModel):
+    """待审核任务响应"""
+
+    tasks: list[SmartSliceTaskResponse]
+    total: int
+    page: int
+    page_size: int

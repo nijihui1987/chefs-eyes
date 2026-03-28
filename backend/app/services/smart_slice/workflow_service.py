@@ -566,3 +566,48 @@ class SmartSliceWorkflowService:
                     )
 
         return await self.get_smart_slice_config()
+
+    # ============== 任务审核 ==============
+
+    async def get_pending_audit_tasks(
+        self,
+        page: int = 1,
+        page_size: int = 20,
+    ) -> tuple[list[SmartSliceTask], int]:
+        """
+        获取待审核任务列表（Admin）
+
+        Args:
+            page: 页码
+            page_size: 每页数量
+
+        Returns:
+            tuple: (任务列表, 总数)
+        """
+        return self.repo.get_pending_audit_tasks(page=page, page_size=page_size)
+
+    async def audit_task(
+        self,
+        task_id: str,
+        action: str,
+        reason: str | None = None,
+    ) -> SmartSliceTask:
+        """
+        审核任务（Admin）
+
+        Args:
+            task_id: 任务 ID
+            action: 审核动作 (approve/reject)
+            reason: 拒绝原因
+
+        Returns:
+            SmartSliceTask: 更新后的任务
+        """
+        if action == "approve":
+            return self.repo.approve_task(task_id)
+        elif action == "reject":
+            if not reason:
+                raise ValidationError("拒绝审核时必须提供原因")
+            return self.repo.reject_task(task_id, reason)
+        else:
+            raise ValidationError(f"无效的审核动作: {action}，必须是 approve 或 reject")
