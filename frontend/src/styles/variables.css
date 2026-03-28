@@ -1,0 +1,162 @@
+/**
+ * 主厨相机 - 项目变量覆盖
+ * Element Plus 主题色覆盖
+ */
+
+:root {
+  /* 主色调覆盖 - 简洁黑白风格 */
+  --color-primary: #1a1a1a;
+  --color-primary-hover: #333333;
+  --color-primary-active: #4a4a4a;
+
+  /* 强调色 */
+  --color-accent: #1a1a1a;
+  --color-accent-hover: #333333;
+  --color-accent-dark: #000000;
+  --color-on-accent: #ffffff;
+
+  /* 背景变量 - 简洁浅色风格 */
+  --bg-page: #f5f5f5;
+  --bg-surface: #ffffff;
+  --bg-card: #ffffff;
+  --bg-hover: #f0f0f0;
+  --bg-elevated: #ffffff;
+
+  /* 文字变量 */
+  --color-text-primary: #1a1a1a;
+  --color-text-regular: #666666;
+  --color-text-secondary: #999999;
+  --color-text-placeholder: #cccccc;
+
+  /* 边框变量 */
+  --border-default: #e5e5e5;
+  --border-light: #f0f0f0;
+  --border-focus: #1a1a1a;
+
+  /* 危险色 */
+  --color-danger: #fa5151;
+  --color-danger-hover: #ff7875;
+  --color-danger-bg: #fff1f0;
+
+  /* 状态色 */
+  --color-status-pending-bg: #fffbe6;
+  --color-status-pending-text: #faad14;
+  --color-status-done-bg: #f6ffed;
+  --color-status-done-text: #52c41a;
+
+  /* Element Plus 主题色覆盖 */
+  --el-color-primary: #1a1a1a;
+  --el-color-primary-light-3: #4a4a4a;
+  --el-color-primary-light-5: #666666;
+  --el-color-primary-light-7: #8c8c8c;
+  --el-color-primary-light-8: #b3b3b3;
+  --el-color-primary-light-9: #d9d9d9;
+  --el-color-primary-dark-2: #000000;
+
+  /* 文字颜色 */
+  --text-primary: #1a1a1a;
+  --text-regular: #666666;
+  --text-secondary: #999999;
+  --text-tertiary: #cccccc;
+
+  /* 背景颜色 */
+  --bg-white: #ffffff;
+  --bg-gray-50: #fafafa;
+  --bg-gray-100: #f5f5f5;
+  --bg-gray-200: #f0f0f0;
+
+  /* 侧边栏 */
+  --sidebar-bg: #ffffff;
+  --sidebar-hover: #f5f5f5;
+  --sidebar-active: #e8e8e8;
+
+  /* 边框 */
+  --border-color: #e5e5e5;
+  --border-light: #f0f0f0;
+
+  /* 语义色覆盖 */
+  --color-success: #52c41a;
+  --color-warning: #faad14;
+  --color-danger: #fa5151;
+  --color-info: #1a1a1a;
+
+  /* Element Plus 语义色覆盖 */
+  --el-color-success: #52c41a;
+  --el-color-warning: #faad14;
+  --el-color-danger: #fa5151;
+  --el-color-info: #1a1a1a;
+
+  /* 字体 */
+  --font-family-base: "SF Pro Display", "PingFang SC", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+
+  /* 圆角 */
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 10px;
+  --radius-2xl: 12px;
+
+  /* 字号 */
+  --font-size-xs: 11px;
+  --font-size-sm: 12px;
+  --font-size-base: 13px;
+  --font-size-md: 14px;
+  --font-size-lg: 15px;
+  --font-size-xl: 17px;
+  --font-size-2xl: 20px;
+  --font-size-3xl: 24px;
+  --font-size-4xl: 30px;
+  --font-size-5xl: 36px;
+
+  /* 阴影 - 浅色主题用较浅的阴影 */
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.05);
+  --shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.08);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.1);
+  --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.12);
+  --shadow-xl: 0 16px 40px rgba(0, 0, 0, 0.15);
+
+  /* 间距 */
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 12px;
+  --space-lg: 16px;
+  --space-xl: 20px;
+  --space-2xl: 24px;
+  --space-3xl: 32px;
+  --space-4xl: 48px;
+  --space-5xl: 64px;
+
+  /* 过渡 */
+  --transition-fast: 0.15s ease;
+  --transition-normal: 0.25s ease;
+  --transition-slow: 0.4s ease;
+}
+
+/* 按钮样式统一 - 黑白配色 */
+.el-button--primary {
+  background-color: #1a1a1a !important;
+  border-color: #1a1a1a !important;
+  color: #ffffff !important;
+}
+
+.el-button--primary:hover {
+  background-color: #333333 !important;
+  border-color: #333333 !important;
+}
+
+.el-button--primary:disabled {
+  background-color: #cccccc !important;
+  border-color: #cccccc !important;
+  color: #ffffff !important;
+}
+
+.el-button--success {
+  background-color: #1a1a1a !important;
+  border-color: #1a1a1a !important;
+  color: #ffffff !important;
+}
+
+.el-button--success:hover {
+  background-color: #333333 !important;
+  border-color: #333333 !important;
+}

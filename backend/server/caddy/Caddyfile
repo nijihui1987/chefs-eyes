@@ -1,0 +1,94 @@
+# asher2016.cn Caddy 配置
+#
+# 安装步骤:
+# 1. apt install -y debian-keyring debian-archive-keyring apt-transport-https curl
+# 2. curl -1sLf 'https://dl.cloudsmith.io/public/caddy/stable/gpg.key' | gpg --dearmor -o /usr/share/keyrings/caddy-stable-archive-keyring.gpg
+# 3. curl -1sLf 'https://dl.cloudsmith.io/public/caddy/stable/debian.deb.txt' | tee /etc/apt/sources.list.d/caddy-stable.list > /dev/null
+# 4. apt update && apt install caddy
+# 5. cp Caddyfile /etc/caddy/Caddyfile
+# 6. caddy validate --config /etc/caddy/Caddyfile
+# 7. systemctl restart caddy
+
+www.asher2016.cn, asher2016.cn {
+    # 根目录
+    root * /var/www/asher2016.cn/html
+
+    # 上传目录 - 用户上传的原始图片
+    handle /uploads/* {
+        root * /var/www/asher2016.cn
+        file_server {
+            browse
+        }
+    }
+
+    # 图片目录 - 生成的处理后图片
+    handle /images/* {
+        root * /var/www/asher2016.cn
+        file_server
+        expires {
+            max_age 30
+        }
+    }
+
+    # 背景图目录
+    handle /backgrounds/* {
+        root * /var/www/asher2016.cn
+        file_server
+        expires {
+            max_age 365
+        }
+    }
+
+    # 大师成相目录
+    handle /masterpiece/* {
+        root * /var/www/asher2016.cn
+        file_server
+    }
+
+    # 缩略图目录
+    handle /thumbnails/* {
+        root * /var/www/asher2016.cn
+        file_server
+        expires {
+            max_age 30
+        }
+    }
+
+    # 图库目录
+    handle /library/* {
+        root * /var/www/asher2016.cn
+        file_server
+        expires {
+            max_age 365
+        }
+    }
+
+    # 静态网站
+    file_server
+
+    # 日志
+    log {
+        output file /var/www/asher2016.cn/logs/access.log
+    }
+
+    # Gzip 压缩
+    encode gzip
+
+    # CORS 头（允许跨域访问图片）
+    @cors_preflight {
+        method OPTIONS
+    }
+    handle @cors_preflight {
+        respond "OK" 200 {
+            header Access-Control-Allow-Origin "*"
+            header Access-Control-Allow-Methods "GET, POST, OPTIONS"
+            header Access-Control-Allow-Headers "DNT,X-Mx-ReqToken,Keep-Alive,User-Agent,X-Requested-With,If-Modified-Since,Cache-Control,Content-Type,Authorization"
+        }
+    }
+    handle {
+        header Access-Control-Allow-Origin "*"
+        header Access-Control-Allow-Methods "GET, POST, OPTIONS"
+        header Access-Control-Allow-Headers "DNT,X-Mx-ReqToken,Keep-Alive,User-Agent,X-Requested-With,If-Modified-Since,Cache-Control,Content-Type,Authorization"
+        respond "Not Found" 404
+    }
+}

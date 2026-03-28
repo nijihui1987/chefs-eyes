@@ -1,0 +1,1 @@
+import{r as e}from"./index-BePwkfdg.js";async function t(t,n=`uploads`){let r=new FormData;return r.append(`file`,t),r.append(`folder`,n),(await e.post(`/oss/upload`,r,{headers:{"Content-Type":`multipart/form-data`}})).data}export{t};

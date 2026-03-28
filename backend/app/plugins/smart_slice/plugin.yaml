@@ -1,0 +1,45 @@
+id: masterpiece
+name: 大师成相
+version: 1.0.0
+author: chef-eyes
+description: 将普通菜品照片转换为专业级营销素材
+
+steps:
+  - id: recognizing
+    name: 识别菜品
+    auto: true
+    description: AI 识别上传的菜品照片
+  - id: matching
+    name: 匹配背景
+    auto: true
+    description: AI 匹配最合适的背景图
+    requires_confirm: true
+  - id: generating
+    name: 生成图片
+    auto: false
+    description: AI 生成最终的专业级营销素材
+    requires_confirm: true
+
+# 插件配置项
+config:
+  - key: default_style
+    name: 默认风格
+    type: select
+    default: professional
+    options:
+      - value: professional
+        label: 专业风格
+      - value: warm
+        label: 暖色风格
+      - value: fresh
+        label: 小清新风格
+  - key: auto_enhance
+    name: 自动增强
+    type: boolean
+    default: true
+    description: 生成后自动优化图片质量
+
+# 权限要求
+permissions:
+  - oss:upload
+  - ark:invoke

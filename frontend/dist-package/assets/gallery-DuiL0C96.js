@@ -1,0 +1,1 @@
+import{r as e}from"./index-BePwkfdg.js";async function t(){return(await e.get(`/gallery/images`)).data}async function n(t){return(await e.delete(`/gallery/images/${t}`)).data}export{t as n,n as t};
