@@ -30,9 +30,11 @@ export interface GalleryResponse {
 
 /**
  * 获取图库列表
+ * @param username 可选的用户名筛选
  */
-export async function getGalleryImages(): Promise<GalleryResponse> {
-  const res = await api.get<GalleryResponse>('/gallery/images')
+export async function getGalleryImages(username?: string): Promise<GalleryResponse> {
+  const params = username ? { username } : {}
+  const res = await api.get<GalleryResponse>('/gallery/images', { params })
   return res.data
 }
 

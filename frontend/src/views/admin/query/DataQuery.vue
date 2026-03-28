@@ -119,19 +119,19 @@
           <div class="query-form">
             <el-form inline>
               <el-form-item label="用户">
-                <el-input v-model="queryForm.username" placeholder="请输入用户名" />
+                <el-input v-model="queryForm.username" placeholder="请输入用户名" clearable />
               </el-form-item>
               <el-form-item>
                 <el-button type="primary" @click="searchImages">查询</el-button>
               </el-form-item>
             </el-form>
           </div>
-          <div class="image-grid">
+          <div class="image-grid" v-loading="imageLoading">
             <div class="image-item" v-for="img in images" :key="img.id">
-              <img :src="img.url" :alt="img.name" />
+              <img :src="img.url" :alt="img.dish_name" />
               <div class="image-info">
-                <p>{{ img.username }}</p>
-                <p>{{ img.createdAt }}</p>
+                <p>{{ img.dish_name }}</p>
+                <p>{{ img.created_at }}</p>
               </div>
             </div>
           </div>
@@ -139,12 +139,12 @@
 
         <!-- 操作日志 -->
         <el-tab-pane label="操作日志" name="logs">
-          <el-table :data="logs" style="width: 100%">
-            <el-table-column prop="username" label="用户" width="120" />
-            <el-table-column prop="action" label="操作" />
-            <el-table-column prop="detail" label="详情" />
-            <el-table-column prop="ip" label="IP" width="140" />
-            <el-table-column prop="createdAt" label="时间" width="180" />
+          <el-table :data="logs" v-loading="logsLoading" style="width: 100%">
+            <el-table-column prop="user_id" label="用户ID" width="100" />
+            <el-table-column prop="action" label="操作" width="120" />
+            <el-table-column prop="target" label="目标" min-width="150" />
+            <el-table-column prop="description" label="描述" min-width="150" show-overflow-tooltip />
+            <el-table-column prop="created_at" label="时间" width="180" />
           </el-table>
         </el-tab-pane>
       </el-tabs>
@@ -165,6 +165,8 @@ import {
   type BillingUser
 } from '@/api/business/billing'
 import { getBillTypeName, getBillTypeTag } from '@/utils/billing'
+import { getGalleryImages, type ImageItem } from '@/api/storage/gallery'
+import { getOperationLogs, type OperationLogItem } from '@/api/system'
 
 const userStore = useUserStore()
 
@@ -292,21 +294,43 @@ const queryForm = ref({
   username: ''
 })
 
-const images = ref<{ id: number; url: string; name: string; username: string; createdAt: string }[]>([])
+const images = ref<ImageItem[]>([])
+const imageLoading = ref(false)
 
-function searchImages() {
-  // TODO: 实现图库查询
+async function searchImages() {
+  imageLoading.value = true
+  try {
+    const data = await getGalleryImages(queryForm.value.username || undefined)
+    if (data) {
+      // 合并原始图片和生成图片
+      images.value = [...data.original_images, ...data.generated_images]
+    }
+  } finally {
+    imageLoading.value = false
+  }
 }
 
-const logs = ref([
-  { id: 1, username: 'admin', action: '登录', detail: '后台登录', ip: '127.0.0.1', createdAt: '2024-01-01 12:00:00' }
-])
+const logs = ref<OperationLogItem[]>([])
+const logsLoading = ref(false)
+
+async function loadLogs() {
+  logsLoading.value = true
+  try {
+    const data = await getOperationLogs()
+    if (data) {
+      logs.value = data.logs
+    }
+  } finally {
+    logsLoading.value = false
+  }
+}
 
 onMounted(() => {
   loadBills()
   if (userStore.isAdmin) {
     loadUserBalances()
   }
+  loadLogs()
 })
 </script>
 
