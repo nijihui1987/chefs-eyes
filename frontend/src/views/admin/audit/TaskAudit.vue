@@ -3,7 +3,7 @@
     <div class="audit-content">
       <el-tabs v-model="activeTab">
         <el-tab-pane label="待审核" name="pending">
-          <div class="task-list">
+          <div class="task-list" v-loading="loading">
             <div class="task-card" v-for="task in pendingTasks" :key="task.id">
               <div class="task-header">
                 <div class="task-user">
@@ -19,14 +19,13 @@
               </div>
               <div class="task-info">
                 <p><strong>菜品：</strong>{{ task.dishName }}</p>
-                <p><strong>描述：</strong>{{ task.description }}</p>
               </div>
               <div class="task-actions">
                 <el-button type="danger" @click="rejectTask(task)">拒绝</el-button>
                 <el-button type="success" @click="approveTask(task)">通过</el-button>
               </div>
             </div>
-            <div class="empty-state" v-if="pendingTasks.length === 0">
+            <div class="empty-state" v-if="pendingTasks.length === 0 && !loading">
               <div class="empty-icon">
                 <el-icon :size="48"><CircleCheck /></el-icon>
               </div>
@@ -58,32 +57,24 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
-import { ElMessage } from 'element-plus'
+import { ref, onMounted } from 'vue'
+import { ElMessage, ElMessageBox } from 'element-plus'
 import { CircleCheck } from '@element-plus/icons-vue'
+import { getPendingAuditTasks, auditTask, PendingAuditTaskItem } from '@/api/business/masterpiece'
 
 const activeTab = ref('pending')
+const loading = ref(false)
 
 interface Task {
-  id: number
+  id: string
   username: string
   dishName: string
-  description: string
   images: string[]
   createdAt: string
+  raw: PendingAuditTaskItem
 }
 
-const pendingTasks = ref<Task[]>([
-  {
-    id: 1,
-    username: 'user1',
-    dishName: '红烧肉',
-    description: '咸甜口味，猪肉为主料',
-    images: ['data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect fill="%23ddd" width="100" height="100"/></svg>'],
-    createdAt: '10分钟前'
-  }
-])
-
+const pendingTasks = ref<Task[]>([])
 const approvedTasks = ref([
   { id: 1, username: 'user2', dishName: '宫保鸡丁', approvedAt: '2024-01-01 12:00', auditor: 'admin' }
 ])
@@ -92,15 +83,85 @@ const rejectedTasks = ref([
   { id: 1, username: 'user3', dishName: '麻婆豆腐', reason: '图片质量问题', rejectedAt: '2024-01-01 11:00' }
 ])
 
-function approveTask(task: Task) {
-  ElMessage.success(`已通过任务: ${task.dishName}`)
-  pendingTasks.value = pendingTasks.value.filter(t => t.id !== task.id)
+// 格式化时间
+function formatTime(dateStr: string): string {
+  if (!dateStr) return ''
+  const date = new Date(dateStr)
+  const now = new Date()
+  const diff = now.getTime() - date.getTime()
+  const minutes = Math.floor(diff / 60000)
+  if (minutes < 1) return '刚刚'
+  if (minutes < 60) return `${minutes}分钟前`
+  const hours = Math.floor(minutes / 60)
+  if (hours < 24) return `${hours}小时前`
+  const days = Math.floor(hours / 24)
+  return `${days}天前`
 }
 
-function rejectTask(task: Task) {
-  ElMessage.info(`已拒绝任务: ${task.dishName}`)
-  pendingTasks.value = pendingTasks.value.filter(t => t.id !== task.id)
+// 获取待审核任务列表
+async function fetchPendingTasks() {
+  loading.value = true
+  try {
+    const res = await getPendingAuditTasks()
+    pendingTasks.value = res.tasks.map((task: PendingAuditTaskItem) => ({
+      id: task.id,
+      username: '用户', // 后端暂未返回用户名
+      dishName: task.dish_name,
+      images: task.generated_images.length > 0 ? task.generated_images : (task.selected_images.length > 0 ? task.selected_images : []),
+      createdAt: formatTime(task.created_at),
+      raw: task
+    }))
+  } catch (error) {
+    console.error('获取待审核任务失败:', error)
+    ElMessage.error('获取待审核任务失败')
+  } finally {
+    loading.value = false
+  }
 }
+
+// 通过任务
+async function approveTask(task: Task) {
+  try {
+    await ElMessageBox.confirm('确认通过该任务?', '审核确认', {
+      confirmButtonText: '确认',
+      cancelButtonText: '取消',
+      type: 'warning'
+    })
+    await auditTask(task.id, 'approve')
+    ElMessage.success('任务已通过')
+    pendingTasks.value = pendingTasks.value.filter(t => t.id !== task.id)
+  } catch (error: any) {
+    if (error !== 'cancel') {
+      console.error('审核失败:', error)
+      ElMessage.error('审核失败')
+    }
+  }
+}
+
+// 拒绝任务
+async function rejectTask(task: Task) {
+  try {
+    await ElMessageBox.confirm('请输入拒绝原因:', '审核确认', {
+      confirmButtonText: '确认',
+      cancelButtonText: '取消',
+      type: 'warning',
+      inputPlaceholder: '拒绝原因（选填）'
+    }).then(async (reason) => {
+      await auditTask(task.id, 'reject', reason as string)
+      ElMessage.success('任务已拒绝')
+      pendingTasks.value = pendingTasks.value.filter(t => t.id !== task.id)
+    })
+  } catch (error: any) {
+    if (error !== 'cancel') {
+      console.error('审核失败:', error)
+      ElMessage.error('审核失败')
+    }
+  }
+}
+
+onMounted(() => {
+  fetchPendingTasks()
+})
 </script>
 
 <style scoped>
