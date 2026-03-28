@@ -14,6 +14,7 @@ class TransactionType(str, Enum):
     TRANSFER_IN = "transfer_in"     # 划拨收入
     TRANSFER_OUT = "transfer_out"   # 划拨支出
     CONSUME = "consume"             # 消费
+    ADMIN_ADJUST = "admin_adjust"  # 管理员调整
 
 
 class Transaction(Base):

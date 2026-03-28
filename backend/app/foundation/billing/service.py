@@ -13,6 +13,10 @@ from app.foundation.billing.schema import (
     RefundResponse,
     TransactionListResponse,
     TransactionResponse,
+    UserBalanceListResponse,
+    UserBalanceItem,
+    BalanceAdjustRequest,
+    BalanceAdjustResponse,
 )
 from app.core.exceptions import ValidationError
 
@@ -227,3 +231,65 @@ class BillingService:
             BalanceResponse: 余额响应
         """
         return self.get_balance_response(user_id)
+
+    def get_all_balances(self) -> UserBalanceListResponse:
+        """获取所有用户余额列表（管理员用）
+
+        Returns:
+            UserBalanceListResponse: 所有用户余额列表
+        """
+        balances = self.repo.get_all_balances()
+        total = self.repo.count_all_balances()
+
+        records = [
+            UserBalanceItem(
+                user_id=b.user_id,
+                balance=b.balance,
+                created_at=b.created_at,
+            )
+            for b in balances
+        ]
+
+        return UserBalanceListResponse(records=records, total=total)
+
+    def adjust_balance(
+        self,
+        user_id: int,
+        amount: Decimal,
+        reason: str,
+    ) -> BalanceAdjustResponse:
+        """调整用户余额（管理员操作）
+
+        Args:
+            user_id: 用户ID
+            amount: 调整金额（正数为增加，负数为减少）
+            reason: 调整原因
+
+        Returns:
+            BalanceAdjustResponse: 调整结果
+
+        Raises:
+            ValidationError: 调整金额为0或余额不足
+        """
+        if amount == 0:
+            raise ValidationError("调整金额不能为 0")
+
+        # 检查余额是否足够（仅在减少时检查）
+        if amount < 0:
+            current_balance = self.get_balance(user_id)
+            if current_balance < abs(amount):
+                raise ValidationError(f"余额不足，当前余额为 {current_balance} 金币")
+
+        # 执行调整
+        transaction = self.repo.add_balance(
+            user_id=user_id,
+            amount=amount,
+            trans_type=TransactionType.ADMIN_ADJUST.value,
+            description=f"管理员调整: {reason}",
+        )
+
+        return BalanceAdjustResponse(
+            success=True,
+            new_balance=transaction.balance_after,
+            transaction_id=transaction.id,
+        )

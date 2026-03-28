@@ -70,6 +70,44 @@ export interface UserListResponse {
   page_size: number
 }
 
+// ==================== 管理后台类型定义 ====================
+
+export interface UserBalance {
+  user_id: number
+  username: string
+  balance: number
+  created_at: string
+}
+
+export interface UserBalanceListResponse {
+  users: UserBalance[]
+  total: number
+  page: number
+  page_size: number
+}
+
+export interface BalanceAdjustRequest {
+  user_id: number
+  amount: number
+  type: 'add' | 'subtract'
+  reason: string
+}
+
+export interface BalanceAdjustResponse {
+  success: boolean
+  new_balance: number
+  transaction_id: string
+}
+
+export interface TransactionQueryParams {
+  page?: number
+  page_size?: number
+  user_id?: number
+  type?: string
+  start_date?: string
+  end_date?: string
+}
+
 // ==================== API 函数 ====================
 
 /**
@@ -187,6 +225,83 @@ export async function consume(
       throw new Error('余额不足')
     }
     throw error
+  }
+}
+
+// ==================== 管理后台 API 函数 ====================
+
+/**
+ * 获取所有用户余额列表（管理员）
+ * @param page 页码
+ * @param pageSize 每页数量
+ * @param keyword 关键词搜索（可选）
+ */
+export async function getAllUserBalances(
+  page = 1,
+  pageSize = 20,
+  keyword?: string
+): Promise<UserBalanceListResponse | null> {
+  try {
+    const params: Record<string, any> = { page, page_size: pageSize }
+    if (keyword) params.keyword = keyword
+
+    const res = await api.get<UserBalanceListResponse>('/billing/admin/balances', { params })
+    return res.data
+  } catch (error) {
+    console.error('获取用户余额列表失败:', error)
+    return null
+  }
+}
+
+/**
+ * 调整用户余额（管理员）
+ * @param userId 用户 ID
+ * @param amount 调整金额
+ * @param type 调整类型：add | subtract
+ * @param reason 调整原因
+ */
+export async function adjustUserBalance(
+  userId: number,
+  amount: number,
+  type: 'add' | 'subtract',
+  reason: string
+): Promise<BalanceAdjustResponse | null> {
+  try {
+    const res = await api.post<BalanceAdjustResponse>('/billing/admin/adjust', {
+      user_id: userId,
+      amount,
+      type,
+      reason
+    })
+    return res.data
+  } catch (error) {
+    console.error('调整用户余额失败:', error)
+    throw error
+  }
+}
+
+/**
+ * 获取所有交易记录（管理员）
+ * @param params 查询参数
+ */
+export async function getAllTransactions(
+  params: TransactionQueryParams = {}
+): Promise<TransactionRecordsResponse | null> {
+  try {
+    const queryParams: Record<string, any> = {
+      page: params.page || 1,
+      page_size: params.page_size || 20
+    }
+    if (params.user_id) queryParams.user_id = params.user_id
+    if (params.type) queryParams.type = params.type
+    if (params.start_date) queryParams.start_date = params.start_date
+    if (params.end_date) queryParams.end_date = params.end_date
+
+    const res = await api.get<TransactionRecordsResponse>('/billing/admin/transactions', { params: queryParams })
+    return res.data
+  } catch (error) {
+    console.error('获取交易记录失败:', error)
+    return null
   }
 }
 

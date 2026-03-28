@@ -75,3 +75,32 @@ class RefundResponse(BaseModel):
     transaction_id: str
     balance: Decimal
     success: bool = True
+
+
+class UserBalanceItem(BaseModel):
+    """用户余额条目"""
+    user_id: int
+    balance: Decimal
+    created_at: datetime
+
+    model_config = {"from_attributes": True}
+
+
+class UserBalanceListResponse(BaseModel):
+    """所有用户余额列表响应"""
+    records: List[UserBalanceItem]
+    total: int
+
+
+class BalanceAdjustRequest(BaseModel):
+    """余额调整请求"""
+    user_id: int = Field(..., description="用户ID")
+    amount: Decimal = Field(..., description="调整金额（正数为增加，负数为减少）")
+    reason: str = Field(..., description="调整原因")
+
+
+class BalanceAdjustResponse(BaseModel):
+    """余额调整响应"""
+    success: bool
+    new_balance: Decimal
+    transaction_id: str

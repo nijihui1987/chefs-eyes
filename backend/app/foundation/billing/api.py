@@ -1,11 +1,11 @@
 """账务 API - 基础账务系统"""
 from typing import Optional
 
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, Query, Path
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
-from app.core.security import get_current_user
+from app.core.security import get_current_user, require_admin
 from app.models.user import User
 from app.foundation.billing.schema import (
     BalanceResponse,
@@ -16,6 +16,9 @@ from app.foundation.billing.schema import (
     TransactionListResponse,
     RefundRequest,
     RefundResponse,
+    UserBalanceListResponse,
+    BalanceAdjustRequest,
+    BalanceAdjustResponse,
 )
 from app.foundation.billing.service import BillingService
 
@@ -96,3 +99,44 @@ async def get_records(
         page_size=page_size,
         trans_type=type,
     )
+
+
+# ==================== 管理员 API ====================
+
+@router.get("/admin/users/balances", response_model=UserBalanceListResponse)
+async def get_all_user_balances(
+    _: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    """获取所有用户余额列表（管理员专用）"""
+    service = BillingService(db)
+    return service.get_all_balances()
+
+
+@router.post("/admin/users/balances/adjust", response_model=BalanceAdjustResponse)
+async def adjust_user_balance(
+    data: BalanceAdjustRequest,
+    _: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    """调整指定用户余额（管理员专用）
+
+    正数 amount 增加余额，负数 amount 减少余额。
+    """
+    service = BillingService(db)
+    return service.adjust_balance(
+        user_id=data.user_id,
+        amount=data.amount,
+        reason=data.reason,
+    )
+
+
+@router.get("/admin/users/balances/{user_id}", response_model=BalanceResponse)
+async def get_user_balance_by_id(
+    user_id: int = Path(..., description="用户ID"),
+    _: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    """获取指定用户余额（管理员专用）"""
+    service = BillingService(db)
+    return service.get_balance_response(user_id)

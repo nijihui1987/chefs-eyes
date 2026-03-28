@@ -16,6 +16,17 @@ from app.foundation.config.schema import (
     ConfigResponse,
     ConfigListResponse,
     PublicConfigResponse,
+    AnnouncementConfig,
+    LogoConfig,
+    AboutConfig,
+    ContactConfig,
+    RechargeConfig,
+    RechargePermission,
+    AllocationPermission,
+    FeatureGlobalConfig,
+    VisionProviderConfig,
+    LLMProviderConfig,
+    ModelConfigResponse,
 )
 from app.foundation.config.service import ConfigService
 
@@ -290,3 +301,311 @@ async def initialize_configs(
     service = ConfigService(db)
     service.initialize_default_configs()
     return {"message": "默认配置已初始化"}
+
+# ============ 公告类配置路由 ============
+
+@router.get("/config/announcement", response_model=AnnouncementConfig)
+async def get_announcement_config(
+    db: Session = Depends(get_db),
+):
+    """获取公告配置（公开）"""
+    service = ConfigService(db)
+    value = service.get_config("announcement", "announcement_config")
+    if not value:
+        return AnnouncementConfig()
+    return AnnouncementConfig.parse_raw(value)
+
+@router.put("/config/announcement", response_model=ConfigResponse)
+async def update_announcement_config(
+    config_data: AnnouncementConfig,
+    current_user: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    """更新公告配置（需管理员权限）"""
+    service = ConfigService(db)
+    config = service.repo.create_or_update(
+        group_key="announcement",
+        config_key="announcement_config",
+        config_value=config_data.json(),
+        description="公告配置",
+        is_public=True,
+    )
+    service.emit_config_changed(
+        group="announcement",
+        key="announcement_config",
+        old_value=None,
+        new_value=config_data.json(),
+        operator_id=str(current_user.id),
+    )
+    return ConfigResponse.model_validate(config)
+
+@router.get("/config/about", response_model=AboutConfig)
+async def get_about_config(
+    db: Session = Depends(get_db),
+):
+    """获取关于信息配置（公开）"""
+    service = ConfigService(db)
+    value = service.get_config("system", "about_config")
+    if not value:
+        return AboutConfig()
+    return AboutConfig.parse_raw(value)
+
+@router.put("/config/about", response_model=ConfigResponse)
+async def update_about_config(
+    config_data: AboutConfig,
+    current_user: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    """更新关于信息配置（需管理员权限）"""
+    service = ConfigService(db)
+    config = service.repo.create_or_update(
+        group_key="system",
+        config_key="about_config",
+        config_value=config_data.json(),
+        description="关于信息配置",
+        is_public=True,
+    )
+    service.emit_config_changed(
+        group="system",
+        key="about_config",
+        old_value=None,
+        new_value=config_data.json(),
+        operator_id=str(current_user.id),
+    )
+    return ConfigResponse.model_validate(config)
+
+@router.get("/config/contact", response_model=ContactConfig)
+async def get_contact_config(
+    db: Session = Depends(get_db),
+):
+    """获取联系方式配置（公开）"""
+    service = ConfigService(db)
+    value = service.get_config("system", "contact_config")
+    if not value:
+        return ContactConfig()
+    return ContactConfig.parse_raw(value)
+
+@router.put("/config/contact", response_model=ConfigResponse)
+async def update_contact_config(
+    config_data: ContactConfig,
+    current_user: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    """更新联系方式配置（需管理员权限）"""
+    service = ConfigService(db)
+    config = service.repo.create_or_update(
+        group_key="system",
+        config_key="contact_config",
+        config_value=config_data.json(),
+        description="联系方式配置",
+        is_public=True,
+    )
+    service.emit_config_changed(
+        group="system",
+        key="contact_config",
+        old_value=None,
+        new_value=config_data.json(),
+        operator_id=str(current_user.id),
+    )
+    return ConfigResponse.model_validate(config)
+
+# ============ 财务类配置路由 ============
+
+@router.get("/config/recharge", response_model=RechargeConfig)
+async def get_recharge_config(
+    _: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    """获取充值配置（管理员专用）"""
+    service = ConfigService(db)
+    value = service.get_config("business", "recharge_config")
+    if not value:
+        return RechargeConfig()
+    return RechargeConfig.parse_raw(value)
+
+@router.put("/config/recharge", response_model=ConfigResponse)
+async def update_recharge_config(
+    config_data: RechargeConfig,
+    current_user: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    """更新充值配置（需管理员权限）"""
+    service = ConfigService(db)
+    config = service.repo.create_or_update(
+        group_key="business",
+        config_key="recharge_config",
+        config_value=config_data.json(),
+        description="充值配置",
+        is_public=False,
+    )
+    service.emit_config_changed(
+        group="business",
+        key="recharge_config",
+        old_value=None,
+        new_value=config_data.json(),
+        operator_id=str(current_user.id),
+    )
+    return ConfigResponse.model_validate(config)
+
+@router.get("/config/recharge/permission", response_model=RechargePermission)
+async def get_recharge_permission(
+    _: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    """获取充值权限配置（管理员专用）"""
+    service = ConfigService(db)
+    value = service.get_config("business", "recharge_permission")
+    if not value:
+        return RechargePermission()
+    return RechargePermission.parse_raw(value)
+
+@router.put("/config/recharge/permission", response_model=ConfigResponse)
+async def update_recharge_permission(
+    config_data: RechargePermission,
+    current_user: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    """更新充值权限配置（需管理员权限）"""
+    service = ConfigService(db)
+    config = service.repo.create_or_update(
+        group_key="business",
+        config_key="recharge_permission",
+        config_value=config_data.json(),
+        description="充值权限配置",
+        is_public=False,
+    )
+    service.emit_config_changed(
+        group="business",
+        key="recharge_permission",
+        old_value=None,
+        new_value=config_data.json(),
+        operator_id=str(current_user.id),
+    )
+    return ConfigResponse.model_validate(config)
+
+@router.get("/config/allocation/permission", response_model=AllocationPermission)
+async def get_allocation_permission(
+    _: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    """获取划拨权限配置（管理员专用）"""
+    service = ConfigService(db)
+    value = service.get_config("business", "allocation_permission")
+    if not value:
+        return AllocationPermission()
+    return AllocationPermission.parse_raw(value)
+
+@router.put("/config/allocation/permission", response_model=ConfigResponse)
+async def update_allocation_permission(
+    config_data: AllocationPermission,
+    current_user: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    """更新划拨权限配置（需管理员权限）"""
+    service = ConfigService(db)
+    config = service.repo.create_or_update(
+        group_key="business",
+        config_key="allocation_permission",
+        config_value=config_data.json(),
+        description="划拨权限配置",
+        is_public=False,
+    )
+    service.emit_config_changed(
+        group="business",
+        key="allocation_permission",
+        old_value=None,
+        new_value=config_data.json(),
+        operator_id=str(current_user.id),
+    )
+    return ConfigResponse.model_validate(config)
+
+# ============ 功能类配置路由 ============
+
+@router.get("/config/feature/global", response_model=FeatureGlobalConfig)
+async def get_feature_global_config(
+    _: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    """获取功能全局开关配置（管理员专用）"""
+    service = ConfigService(db)
+    value = service.get_config("feature_global", "feature_global_config")
+    if not value:
+        return FeatureGlobalConfig()
+    return FeatureGlobalConfig.parse_raw(value)
+
+@router.put("/config/feature/global", response_model=ConfigResponse)
+async def update_feature_global_config(
+    config_data: FeatureGlobalConfig,
+    current_user: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    """更新功能全局开关配置（需管理员权限）"""
+    service = ConfigService(db)
+    config = service.repo.create_or_update(
+        group_key="feature_global",
+        config_key="feature_global_config",
+        config_value=config_data.json(),
+        description="功能全局开关配置",
+        is_public=False,
+    )
+    service.emit_config_changed(
+        group="feature_global",
+        key="feature_global_config",
+        old_value=None,
+        new_value=config_data.json(),
+        operator_id=str(current_user.id),
+    )
+    return ConfigResponse.model_validate(config)
+
+# ============ 模型配置路由 ============
+
+
+@router.get("/config/models", response_model=ModelConfigResponse)
+async def get_model_configs(
+    _: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    """获取所有模型配置（管理员专用）
+
+    返回视觉模型和 LLM 模型的当前配置。
+    """
+    service = ConfigService(db)
+    return service.get_model_configs()
+
+
+@router.put("/config/models/vision", response_model=ConfigResponse)
+async def update_vision_model_config(
+    config_data: VisionProviderConfig,
+    current_user: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    """更新视觉模型配置（需管理员权限）"""
+    service = ConfigService(db)
+    config = service.update_vision_model_config(config_data)
+    service.emit_config_changed(
+        group="model",
+        key="vision_provider_config",
+        old_value=None,
+        new_value=config_data.json(),
+        operator_id=str(current_user.id),
+    )
+    return config
+
+
+@router.put("/config/models/llm", response_model=ConfigResponse)
+async def update_llm_model_config(
+    config_data: LLMProviderConfig,
+    current_user: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    """更新 LLM 模型配置（需管理员权限）"""
+    service = ConfigService(db)
+    config = service.update_llm_model_config(config_data)
+    service.emit_config_changed(
+        group="model",
+        key="llm_provider_config",
+        old_value=None,
+        new_value=config_data.json(),
+        operator_id=str(current_user.id),
+    )
+    return config

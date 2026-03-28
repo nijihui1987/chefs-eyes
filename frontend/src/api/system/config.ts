@@ -10,6 +10,8 @@ export interface ConfigItem {
 export interface AnnouncementConfig {
   content: string
   enabled: boolean
+  type: 'banner' | 'popup' | 'inline'
+  platforms: ('pc' | 'mobile')[]
 }
 
 // 获取配置项
@@ -202,6 +204,249 @@ export async function saveMobileFloatingAd(config: FloatingAdConfig): Promise<bo
     return true
   } catch (error) {
     console.error('Failed to save mobile floating ad:', error)
+    return false
+  }
+}
+
+// ============ 关于信息配置 ============
+export interface AboutConfig {
+  version: string
+  company_name: string
+  description: string
+  website: string
+}
+
+// ============ 联系方式配置 ============
+export interface ContactConfig {
+  email: string
+  phone: string
+  wechat: string
+  address: string
+  business_hours: string
+}
+
+// ============ 充值配置 ============
+export interface RechargeConfig {
+  enabled: boolean
+  min_amount: number
+  max_amount: number
+  coin_exchange_rate: number
+  bulk_discount_enabled: boolean
+  bulk_discount_threshold: number
+  bulk_discount_rate: number
+}
+
+// ============ 充值权限配置 ============
+export interface RechargePermission {
+  allow_user: boolean
+}
+
+// ============ 划拨权限配置 ============
+export interface AllocationPermission {
+  enabled: boolean
+  allowed_roles: string[]
+}
+
+// ============ 功能全局开关配置 ============
+export interface FeatureGlobalConfig {
+  plugin_enabled: boolean
+  masterpiece_enabled: boolean
+  batch_enabled: boolean
+  enhance_enabled: boolean
+}
+
+// ============ 关于信息配置 API ============
+
+export async function getAboutConfig(): Promise<AboutConfig | null> {
+  try {
+    const res = await api.get<any>('/config/about')
+    if (!res.data?.config_value) return null
+    return JSON.parse(res.data.config_value)
+  } catch (error) {
+    console.error('Failed to get about config:', error)
+    return null
+  }
+}
+
+export async function updateAboutConfig(config: AboutConfig): Promise<boolean> {
+  try {
+    await api.put('/config/about', config)
+    return true
+  } catch (error) {
+    console.error('Failed to update about config:', error)
+    return false
+  }
+}
+
+// ============ 联系方式配置 API ============
+
+export async function getContactConfig(): Promise<ContactConfig | null> {
+  try {
+    const res = await api.get<any>('/config/contact')
+    if (!res.data?.config_value) return null
+    return JSON.parse(res.data.config_value)
+  } catch (error) {
+    console.error('Failed to get contact config:', error)
+    return null
+  }
+}
+
+export async function updateContactConfig(config: ContactConfig): Promise<boolean> {
+  try {
+    await api.put('/config/contact', config)
+    return true
+  } catch (error) {
+    console.error('Failed to update contact config:', error)
+    return false
+  }
+}
+
+// ============ 充值配置 API ============
+
+export async function getRechargeConfig(): Promise<RechargeConfig | null> {
+  try {
+    const res = await api.get<any>('/config/recharge')
+    if (!res.data?.config_value) return null
+    return JSON.parse(res.data.config_value)
+  } catch (error) {
+    console.error('Failed to get recharge config:', error)
+    return null
+  }
+}
+
+export async function updateRechargeConfig(config: RechargeConfig): Promise<boolean> {
+  try {
+    await api.put('/config/recharge', config)
+    return true
+  } catch (error) {
+    console.error('Failed to update recharge config:', error)
+    return false
+  }
+}
+
+// ============ 充值权限配置 API ============
+
+export async function getRechargePermission(): Promise<RechargePermission | null> {
+  try {
+    const res = await api.get<any>('/config/recharge/permission')
+    if (!res.data?.config_value) return null
+    return JSON.parse(res.data.config_value)
+  } catch (error) {
+    console.error('Failed to get recharge permission:', error)
+    return null
+  }
+}
+
+export async function updateRechargePermission(config: RechargePermission): Promise<boolean> {
+  try {
+    await api.put('/config/recharge/permission', config)
+    return true
+  } catch (error) {
+    console.error('Failed to update recharge permission:', error)
+    return false
+  }
+}
+
+// ============ 划拨权限配置 API ============
+
+export async function getAllocationPermission(): Promise<AllocationPermission | null> {
+  try {
+    const res = await api.get<any>('/config/allocation/permission')
+    if (!res.data?.config_value) return null
+    return JSON.parse(res.data.config_value)
+  } catch (error) {
+    console.error('Failed to get allocation permission:', error)
+    return null
+  }
+}
+
+export async function updateAllocationPermission(config: AllocationPermission): Promise<boolean> {
+  try {
+    await api.put('/config/allocation/permission', config)
+    return true
+  } catch (error) {
+    console.error('Failed to update allocation permission:', error)
+    return false
+  }
+}
+
+// ============ 功能全局开关配置 API ============
+
+export async function getFeatureGlobalConfig(): Promise<FeatureGlobalConfig | null> {
+  try {
+    const res = await api.get<any>('/config/feature/global')
+    if (!res.data?.config_value) return null
+    return JSON.parse(res.data.config_value)
+  } catch (error) {
+    console.error('Failed to get feature global config:', error)
+    return null
+  }
+}
+
+export async function updateFeatureGlobalConfig(config: FeatureGlobalConfig): Promise<boolean> {
+  try {
+    await api.put('/config/feature/global', config)
+    return true
+  } catch (error) {
+    console.error('Failed to update feature global config:', error)
+    return false
+  }
+}
+
+// ============ 模型配置 API ============
+
+export interface VisionProviderConfig {
+  provider: string
+  api_key: string
+  api_secret?: string
+  endpoint?: string
+  enabled: boolean
+}
+
+export interface LLMProviderConfig {
+  provider: string
+  api_key: string
+  api_secret?: string
+  endpoint?: string
+  model_id: string
+  enabled: boolean
+}
+
+export interface ModelConfigResponse {
+  vision: VisionProviderConfig
+  llm?: LLMProviderConfig
+}
+
+// 获取模型配置
+export async function getModelConfig(): Promise<ModelConfigResponse | null> {
+  try {
+    const res = await api.get<any>('/config/model')
+    if (!res.data?.config_value) return null
+    return JSON.parse(res.data.config_value)
+  } catch (error) {
+    console.error('Failed to get model config:', error)
+    return null
+  }
+}
+
+// 更新视觉模型配置
+export async function updateVisionConfig(config: VisionProviderConfig): Promise<boolean> {
+  try {
+    await api.put('/config/model/vision', config)
+    return true
+  } catch (error) {
+    console.error('Failed to update vision config:', error)
+    return false
+  }
+}
+
+// 更新 LLM 模型配置
+export async function updateLLMConfig(config: LLMProviderConfig): Promise<boolean> {
+  try {
+    await api.put('/config/model/llm', config)
+    return true
+  } catch (error) {
+    console.error('Failed to update LLM config:', error)
     return false
   }
 }

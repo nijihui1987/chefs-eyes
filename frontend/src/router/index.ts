@@ -132,21 +132,9 @@ const router = createRouter({
           meta: { requiresAuth: true, requiresAdmin: true }
         },
         {
-          path: 'features',
-          name: 'features',
-          component: () => import('@/views/admin/config/FeatureConfig.vue'),
-          meta: { requiresAuth: true, requiresAdmin: true }
-        },
-        {
           path: 'smart_slice-config',
           name: 'smart_slice-config',
           component: () => import('@/views/admin/config/SmartSliceConfig.vue'),
-          meta: { requiresAuth: true, requiresAdmin: true }
-        },
-        {
-          path: 'maintenance',
-          name: 'maintenance',
-          component: () => import('@/views/admin/system/Maintenance.vue'),
           meta: { requiresAuth: true, requiresAdmin: true }
         },
         {
@@ -159,6 +147,18 @@ const router = createRouter({
           path: 'audit',
           name: 'audit',
           component: () => import('@/views/admin/audit/TaskAudit.vue'),
+          meta: { requiresAuth: true, requiresAdmin: true }
+        },
+        {
+          path: 'models',
+          name: 'models',
+          component: () => import('@/views/admin/models/ModelManagement.vue'),
+          meta: { requiresAuth: true, requiresAdmin: true }
+        },
+        {
+          path: 'finance',
+          name: 'finance',
+          component: () => import('@/views/admin/finance/FinanceManagement.vue'),
           meta: { requiresAuth: true, requiresAdmin: true }
         }
       ]

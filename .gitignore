@@ -31,3 +31,8 @@ backend/data/thumbnails/
 
 # Build artifacts
 build/
+claude.md
+findings.md
+progress.md
+task_plan.md
+claudeManage/

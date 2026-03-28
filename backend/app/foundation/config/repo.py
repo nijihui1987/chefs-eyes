@@ -197,6 +197,49 @@ class ConfigRepository:
         self.db.flush()
         return True
 
+    def create_or_update(
+        self,
+        group_key: str,
+        config_key: str,
+        config_value: Optional[str] = None,
+        description: Optional[str] = None,
+        is_encrypted: bool = False,
+        is_public: bool = False,
+    ) -> SystemConfig:
+        """创建或更新配置
+
+        如果配置已存在则更新，不存在则创建。
+
+        Args:
+            group_key: 分组键
+            config_key: 配置键
+            config_value: 配置值
+            description: 配置描述
+            is_encrypted: 是否加密
+            is_public: 是否公开
+
+        Returns:
+            SystemConfig 对象
+        """
+        existing = self.get(group_key, config_key)
+        if existing:
+            return self.update(
+                group_key=group_key,
+                config_key=config_key,
+                config_value=config_value,
+                description=description,
+                is_encrypted=is_encrypted,
+                is_public=is_public,
+            )
+        return self.create(
+            group_key=group_key,
+            config_key=config_key,
+            config_value=config_value,
+            description=description,
+            is_encrypted=is_encrypted,
+            is_public=is_public,
+        )
+
     def list_all(self, skip: int = 0, limit: int = 100) -> List[SystemConfig]:
         """获取所有配置（分页）
 

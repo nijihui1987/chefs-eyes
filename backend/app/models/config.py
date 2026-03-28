@@ -39,3 +39,6 @@ class ConfigGroup:
     VECTOR = "vector"     # 向量数据库配置
     SYSTEM = "system"      # 系统配置
     RATE_LIMIT = "rate_limit"  # 速率限制配置
+    ANNOUNCEMENT = "announcement"  # 公告配置
+    BUSINESS = "business"  # 业务/财务配置
+    FEATURE_GLOBAL = "feature_global"  # 功能全局开关

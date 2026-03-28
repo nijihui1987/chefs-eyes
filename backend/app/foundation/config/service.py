@@ -16,6 +16,12 @@ from app.core.event import (
     EVENT_SYSTEM_CONFIG_CHANGED,
 )
 from app.foundation.config.repo import ConfigRepository
+from app.foundation.config.schema import (
+    VisionProviderConfig,
+    LLMProviderConfig,
+    ModelConfigResponse,
+    ConfigResponse,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -262,12 +268,19 @@ class ConfigService:
         - system: site_name, allow_register, default_role
         - ui: primary_color, logo_url
         - api: rate_limit_enabled, rate_limit_requests
+        - announcement: announcement_config
+        - system: about_config, contact_config
+        - business: recharge_config, recharge_permission, allocation_permission
+        - feature_global: feature_global_config
+        - model: vision_provider_config, llm_provider_config
         """
         default_configs = {
             "system": {
                 "site_name": ("主厨相机", False, False, "网站名称"),
                 "allow_register": ("true", False, True, "是否允许注册"),
                 "default_role": ("user", False, True, "默认用户角色"),
+                "about_config": ('{"version": "1.0.0", "company_name": "", "description": "", "website": ""}', False, True, "关于信息配置"),
+                "contact_config": ('{"email": "", "phone": "", "wechat": "", "address": "", "business_hours": ""}', False, True, "联系方式配置"),
             },
             "ui": {
                 "primary_color": ("#1a1a1a", False, True, "主题色"),
@@ -276,6 +289,21 @@ class ConfigService:
             "api": {
                 "rate_limit_enabled": ("true", False, True, "是否启用速率限制"),
                 "rate_limit_requests": ("100", False, True, "速率限制请求数"),
+            },
+            "announcement": {
+                "announcement_config": ('{"enabled": false, "content": "", "type": "banner", "platforms": ["pc", "mobile"]}', False, True, "公告配置"),
+            },
+            "business": {
+                "recharge_config": ('{"enabled": true, "min_amount": 1.0, "max_amount": 10000.0, "coin_exchange_rate": 10.0, "bulk_discount_enabled": true, "bulk_discount_threshold": 100.0, "bulk_discount_rate": 10.0}', False, False, "充值配置"),
+                "recharge_permission": ('{"allow_user": true}', False, False, "充值权限配置"),
+                "allocation_permission": ('{"enabled": true, "allowed_roles": ["admin"]}', False, False, "划拨权限配置"),
+            },
+            "feature_global": {
+                "feature_global_config": ('{"plugin_enabled": true, "masterpiece_enabled": true, "batch_enabled": true, "enhance_enabled": true}', False, False, "功能全局开关配置"),
+            },
+            "model": {
+                "vision_provider_config": ('{"provider": "openai", "api_key": "", "api_base": null, "model": "gpt-4o", "enabled": true}', False, False, "视觉模型提供商配置"),
+                "llm_provider_config": ('{"provider": "openai", "api_key": "", "api_base": null, "model": "gpt-4o", "model_id": "gpt-4o", "enabled": true}', False, False, "LLM模型提供商配置"),
             },
         }
 
@@ -291,6 +319,69 @@ class ConfigService:
                         description=desc,
                         is_public=is_public,
                     )
+
+    def get_model_configs(self) -> ModelConfigResponse:
+        """获取所有模型配置
+
+        Returns:
+            包含视觉模型和 LLM 模型的配置响应
+        """
+        # 获取视觉模型配置
+        vision_value = self.get_config("model", "vision_provider_config")
+        if vision_value:
+            vision_config = VisionProviderConfig.parse_raw(vision_value)
+        else:
+            vision_config = VisionProviderConfig(provider="openai", model="gpt-4o", enabled=True)
+
+        # 获取 LLM 模型配置
+        llm_value = self.get_config("model", "llm_provider_config")
+        if llm_value:
+            llm_config = LLMProviderConfig.parse_raw(llm_value)
+        else:
+            llm_config = LLMProviderConfig(provider="openai", model="gpt-4o", model_id="gpt-4o", enabled=True)
+
+        return ModelConfigResponse(vision=vision_config, llm=llm_config)
+
+    def update_vision_model_config(self, config: VisionProviderConfig) -> ConfigResponse:
+        """更新视觉模型配置
+
+        Args:
+            config: 视觉模型配置数据
+
+        Returns:
+            更新后的配置响应
+        """
+        return self._update_model_config("vision_provider_config", config)
+
+    def update_llm_model_config(self, config: LLMProviderConfig) -> ConfigResponse:
+        """更新 LLM 模型配置
+
+        Args:
+            config: LLM 模型配置数据
+
+        Returns:
+            更新后的配置响应
+        """
+        return self._update_model_config("llm_provider_config", config)
+
+    def _update_model_config(self, config_key: str, config_data) -> ConfigResponse:
+        """更新模型配置的内部方法
+
+        Args:
+            config_key: 配置键
+            config_data: 配置数据（Pydantic 模型）
+
+        Returns:
+            更新后的配置响应
+        """
+        config = self.repo.create_or_update(
+            group_key="model",
+            config_key=config_key,
+            config_value=config_data.json(),
+            description=f"{config_key} 配置",
+            is_public=False,
+        )
+        return ConfigResponse.model_validate(config)
 
 
 # 全局配置服务实例（用于依赖注入）

@@ -109,6 +109,16 @@ class BillingRepository:
         result = self.db.execute(query)
         return result.scalar_one()
 
+    def get_all_balances(self) -> List[UserBalance]:
+        """获取所有用户余额列表"""
+        result = self.db.execute(select(UserBalance).order_by(UserBalance.user_id))
+        return list(result.scalars().all())
+
+    def count_all_balances(self) -> int:
+        """统计所有用户余额记录数量"""
+        result = self.db.execute(select(func.count(UserBalance.id)))
+        return result.scalar_one()
+
     def deduct_balance(
         self,
         user_id: int,

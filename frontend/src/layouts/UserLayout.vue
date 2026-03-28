@@ -104,13 +104,13 @@
               <el-icon :size="18"><Setting /></el-icon>
               <span class="nav-label">系统配置</span>
             </router-link>
-            <router-link to="/features" class="nav-item" :class="{ active: isActive('/features') }">
-              <el-icon :size="18"><Operation /></el-icon>
-              <span class="nav-label">功能配置</span>
+            <router-link to="/models" class="nav-item" :class="{ active: isActive('/models') }">
+              <el-icon :size="18"><Cpu /></el-icon>
+              <span class="nav-label">模型管理</span>
             </router-link>
-            <router-link to="/maintenance" class="nav-item" :class="{ active: isActive('/maintenance') }">
-              <el-icon :size="18"><Tools /></el-icon>
-              <span class="nav-label">系统运维</span>
+            <router-link to="/finance" class="nav-item" :class="{ active: isActive('/finance') }">
+              <el-icon :size="18"><Money /></el-icon>
+              <span class="nav-label">财务管理</span>
             </router-link>
           </div>
 
@@ -164,10 +164,10 @@ import {
   MagicStick,
   DataLine,
   Setting,
-  Operation,
-  Tools,
   Document,
-  SwitchButton
+  SwitchButton,
+  Cpu,
+  Money
 } from '@element-plus/icons-vue'
 import { getAnnouncement, getLogoConfig } from '@/api/system/config'
 import { getBalance } from '@/api/business/billing'
