@@ -227,6 +227,63 @@ export async function cancelTask(taskId: string): Promise<any> {
   return res.data
 }
 
+// ========== 任务审核相关 ==========
+
+// 待审核任务项
+export interface PendingAuditTaskItem {
+  id: string
+  image_url: string
+  dish_name: string
+  status: SmartSliceTaskStatus
+  recognized_items: string[]
+  generated_images: string[]
+  generated_images_detail?: GeneratedImageItem[]
+  selected_images: string[]
+  hd_images: string[]
+  backgrounds?: BackgroundImage[]
+  error_message?: string
+  created_at: string
+  completed_at?: string
+}
+
+// 待审核任务响应
+export interface PendingAuditTaskResponse {
+  tasks: PendingAuditTaskItem[]
+  total: number
+  page: number
+  page_size: number
+}
+
+// 审核任务响应
+export interface AuditTaskResponse {
+  success: boolean
+  message: string
+}
+
+// 获取待审核任务列表
+export async function getPendingAuditTasks(
+  page: number = 1,
+  pageSize: number = 20
+): Promise<PendingAuditTaskResponse> {
+  const res = await api.get<PendingAuditTaskResponse>('/masterpiece/tasks/pending-audit', {
+    params: { page, page_size: pageSize }
+  })
+  return res.data
+}
+
+// 审核任务（通过/拒绝）
+export async function auditTask(
+  taskId: string,
+  action: 'approve' | 'reject',
+  reason?: string
+): Promise<AuditTaskResponse> {
+  const res = await api.post<AuditTaskResponse>(`/masterpiece/tasks/${taskId}/audit`, {
+    action,
+    reason
+  })
+  return res.data
+}
+
 // ========== 配置相关 ==========
 
 // 获取配置
@@ -238,5 +295,22 @@ export async function getConfig(): Promise<any> {
 // 更新配置
 export async function updateConfig(data: any): Promise<any> {
   const res = await api.put('/masterpiece/config', data)
+  return res.data
+}
+
+// ========== 仪表盘统计 ==========
+
+export interface DashboardStats {
+  total_users: number
+  total_tasks: number
+  completed_tasks: number
+  total_consumption: number
+  today_recharge: number
+  today_consume: number
+}
+
+// 获取仪表盘统计数据
+export async function getStats(): Promise<DashboardStats> {
+  const res = await api.get<DashboardStats>('/masterpiece/stats')
   return res.data
 }
