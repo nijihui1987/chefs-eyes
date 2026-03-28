@@ -83,6 +83,10 @@
               <el-icon :size="18"><Picture /></el-icon>
               <span class="nav-label">我的图库</span>
             </router-link>
+            <router-link to="/smart_slice-tasks" class="nav-item" :class="{ active: isActive('/smart_slice-tasks') }">
+              <el-icon :size="18"><List /></el-icon>
+              <span class="nav-label">任务查询</span>
+            </router-link>
             <router-link to="/billing" class="nav-item" :class="{ active: isActive('/billing') }">
               <el-icon :size="18"><Document /></el-icon>
               <span class="nav-label">账单查询</span>
@@ -167,7 +171,8 @@ import {
   Document,
   SwitchButton,
   Cpu,
-  Money
+  Money,
+  List
 } from '@element-plus/icons-vue'
 import { getAnnouncement, getLogoConfig } from '@/api/system/config'
 import { getBalance } from '@/api/business/billing'
@@ -241,12 +246,15 @@ const featureIcons: Record<string, any> = {
   '/masterpiece': MagicStick
 }
 
+// 计算属性方式判断当前路由是否匹配
+const currentPath = computed(() => route.path)
+
 function isActive(path: string) {
   if (!path) return false
   if (path === '/') {
-    return route.path === '/'
+    return currentPath.value === '/'
   }
-  return route.path.startsWith(path)
+  return currentPath.value.startsWith(path)
 }
 
 // 根据用户类型获取功能列表
@@ -468,7 +476,7 @@ onUnmounted(() => {
 .nav-section-title {
   display: block;
   padding: var(--space-sm) var(--space-md);
-  font-size: var(--font-size-xs);
+  font-size: 12px;
   font-weight: var(--font-weight-medium);
   color: var(--color-text-placeholder);
   text-transform: uppercase;
@@ -482,7 +490,7 @@ onUnmounted(() => {
   padding: var(--space-sm) var(--space-md);
   color: var(--color-text-regular);
   text-decoration: none;
-  font-size: var(--font-size-base);
+  font-size: 15px;
   transition: all var(--transition-fast);
   margin: 2px var(--space-xs);
   border-radius: var(--radius-md);
@@ -524,6 +532,7 @@ onUnmounted(() => {
 
 .nav-label {
   white-space: nowrap;
+  font-size: 15px;
 }
 
 .logout-item {

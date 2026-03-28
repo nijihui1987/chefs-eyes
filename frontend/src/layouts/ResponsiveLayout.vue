@@ -1,5 +1,5 @@
 <template>
-  <component :is="LayoutComponent" />
+  <component :is="LayoutComponent" :key="$route.fullPath" />
 </template>
 
 <script setup lang="ts">

@@ -62,6 +62,7 @@
 import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { ArrowRight } from '@element-plus/icons-vue'
+import { getTasks } from '@/api/business/masterpiece'
 
 interface Task {
   id: string
@@ -158,32 +159,23 @@ function goToTask(task: Task) {
 }
 
 async function loadTasks() {
-  // TODO: 调用 API 获取任务列表
-  // Mock 数据
-  tasks.value = [
-    {
-      id: '1',
-      image_url: 'https://picsum.photos/seed/task1/200/150',
-      dish_name: '红烧肉',
-      status: 'pending_select',
-      created_at: new Date(Date.now() - 3600000).toISOString()
-    },
-    {
-      id: '2',
-      image_url: 'https://picsum.photos/seed/task2/200/150',
-      dish_name: '糖醋排骨',
-      status: 'done',
-      created_at: new Date(Date.now() - 86400000).toISOString()
-    },
-    {
-      id: '3',
-      image_url: 'https://picsum.photos/seed/task3/200/150',
-      dish_name: '宫保鸡丁',
-      status: 'failed',
-      created_at: new Date(Date.now() - 172800000).toISOString()
+  try {
+    // 映射 tab 状态到 API 状态
+    const statusMap: Record<string, string> = {
+      pending: 'pending,recognizing,matching,generating,pending_select,pending_consume,enhancing',
+      done: 'done',
+      failed: 'failed'
     }
-  ]
-  total.value = tasks.value.length
+    const statusParam = statusMap[activeTab.value] || ''
+
+    const res = await getTasks(statusParam)
+    tasks.value = res.tasks || []
+    total.value = res.total || 0
+  } catch (error) {
+    console.error('加载任务失败:', error)
+    tasks.value = []
+    total.value = 0
+  }
 }
 
 onMounted(() => {

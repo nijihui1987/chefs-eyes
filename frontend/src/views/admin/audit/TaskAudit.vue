@@ -60,7 +60,7 @@
 import { ref, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { CircleCheck } from '@element-plus/icons-vue'
-import { getPendingAuditTasks, auditTask, PendingAuditTaskItem } from '@/api/business/masterpiece'
+import { getPendingAuditTasks, auditTask, type PendingAuditTaskItem } from '@/api/business/masterpiece'
 
 const activeTab = ref('pending')
 const loading = ref(false)
