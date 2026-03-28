@@ -1,15 +1,19 @@
 """大师成相 API 路由"""
 import logging
+from datetime import date
 
 from fastapi import APIRouter, Depends, HTTPException, status, Query, UploadFile, File
 from pydantic import BaseModel
 from starlette.responses import JSONResponse
+from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
 from app.core.security import get_current_user, require_admin
 from app.core.exceptions import NotFoundError, ValidationError
 from app.models.user import User
+from app.models.smart_slice import SmartSliceTask, SmartSliceTaskStatus
+from app.models.transaction import Transaction, TransactionType
 
 logger = logging.getLogger(__name__)
 from app.schemas.masterpiece import (
@@ -55,6 +59,16 @@ class RateLimitStatusResponse(BaseModel):
     block_seconds: int = 900
 
 
+class DashboardStatsResponse(BaseModel):
+    """仪表盘统计响应"""
+    total_users: int = 0
+    total_tasks: int = 0
+    completed_tasks: int = 0
+    total_consumption: float = 0.0
+    today_recharge: float = 0.0
+    today_consume: float = 0.0
+
+
 @router.get("/rate_limit_status", response_model=RateLimitStatusResponse)
 async def get_rate_limit_status(
     _: User = Depends(get_current_user),
@@ -72,6 +86,74 @@ async def get_rate_limit_status(
         window_seconds=config.window_seconds,
         max_attempts=config.max_attempts,
         block_seconds=config.block_seconds,
+    )
+
+
+@router.get(
+    "/stats",
+    response_model=DashboardStatsResponse,
+    summary="获取仪表盘统计",
+    description="获取仪表盘统计数据（Admin）",
+)
+async def get_stats(
+    _: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    """
+    获取仪表盘统计数据
+
+    - **total_users**: 用户总数
+    - **total_tasks**: 任务总数
+    - **completed_tasks**: 已完成任务数
+    - **total_consumption**: 历史总消费
+    - **today_recharge**: 今日充值
+    - **today_consume**: 今日消费
+    """
+    today = date.today()
+
+    # 用户总数
+    total_users = db.query(func.count(User.id)).scalar() or 0
+
+    # 任务总数
+    total_tasks = db.query(func.count(SmartSliceTask.id)).scalar() or 0
+
+    # 已完成任务数
+    completed_tasks = db.query(
+        func.count(SmartSliceTask.id)
+    ).filter(
+        SmartSliceTask.status == SmartSliceTaskStatus.DONE.value
+    ).scalar() or 0
+
+    # 历史总消费
+    total_consumption = db.query(
+        func.sum(Transaction.amount)
+    ).filter(
+        Transaction.type == TransactionType.CONSUME.value
+    ).scalar() or 0.0
+
+    # 今日充值
+    today_recharge = db.query(
+        func.sum(Transaction.amount)
+    ).filter(
+        Transaction.type == TransactionType.RECHARGE.value,
+        func.date(Transaction.created_at) == today
+    ).scalar() or 0.0
+
+    # 今日消费
+    today_consume = db.query(
+        func.sum(Transaction.amount)
+    ).filter(
+        Transaction.type == TransactionType.CONSUME.value,
+        func.date(Transaction.created_at) == today
+    ).scalar() or 0.0
+
+    return DashboardStatsResponse(
+        total_users=total_users,
+        total_tasks=total_tasks,
+        completed_tasks=completed_tasks,
+        total_consumption=float(total_consumption),
+        today_recharge=float(today_recharge),
+        today_consume=float(today_consume),
     )
 
 
